@@ -11,15 +11,17 @@ function placeCamp(state, cx, cy) {
   state.structures.push({ kind: 'wall', x: cx + 90, y: cy + 60, lit: false, hp: 3 });
 }
 
-function stageBase(state, day, time, hp, hunger, inv) {
+function stageBase(state, day, time, hp, hunger, warmth, inv) {
   state.day = day;
   state.time = time;
   state.player.hp = hp;
   state.player.hunger = hunger;
-  state.inv = { ...inv };
+  state.player.warmth = warmth;
+  state.inv = { wood: 0, stone: 0, berry: 0, fiber: 0, meat: 0, cooked: 0, ...inv };
   state.weather = 'clear';
   state.rain = [];
   state.wolves = [];
+  state.boars = [];
   state.structures = [];
   state.particles = [];
   state.floaters = [];
@@ -54,10 +56,12 @@ function nearBush(state, x, y) {
 
 export function stageShot(name, state) {
   if (name === 'night') {
-    // Midnight, day 2: torch lit, campfire burning, three wolves closing in, hunger low.
-    stageBase(state, 2, 0.72, 64, 32, { wood: 2, stone: 1, berry: 1, fiber: 0, cooked: 1 });
+    // Midnight, day 2: torch lit, campfire burning, shelter up, three wolves closing
+    // in, warmth nearly gone.
+    stageBase(state, 2, 0.72, 64, 32, 24, { wood: 2, stone: 1, berry: 1, fiber: 0, cooked: 1 });
     centreOn(state, 1300, 900);
     placeCamp(state, 1180, 960);
+    state.structures.push({ kind: 'shelter', x: 1460, y: 1060, lit: false, hp: 999 });
     state.player.torch = true;
     state.player.spear = true;
     state.player.face = 1;
@@ -76,7 +80,7 @@ export function stageShot(name, state) {
   }
   if (name === 'craft') {
     // Midday, day 1: a full pack and the crafting panel open over the camp.
-    stageBase(state, 1, 0.3, 96, 84, { wood: 12, stone: 8, berry: 6, fiber: 5, cooked: 0 });
+    stageBase(state, 1, 0.3, 96, 84, 90, { wood: 12, stone: 8, berry: 6, fiber: 5, meat: 2, cooked: 1 });
     centreOn(state, 1300, 900);
     placeCamp(state, 1180, 960);
     state.player.spear = false;
@@ -87,10 +91,11 @@ export function stageShot(name, state) {
     return { screen: SCREEN_PLAY };
   }
   if (name === 'build') {
-    // Afternoon, day 1: a wall going up beside a berry bush being picked.
-    stageBase(state, 1, 0.44, 88, 71, { wood: 8, stone: 5, berry: 4, fiber: 3, cooked: 0 });
+    // Afternoon, day 1: a wall going up beside a berry bush being picked, shelter behind.
+    stageBase(state, 1, 0.44, 88, 71, 76, { wood: 8, stone: 5, berry: 4, fiber: 3, cooked: 0 });
     centreOn(state, 1300, 900);
     placeCamp(state, 1160, 980);
+    state.structures.push({ kind: 'shelter', x: 1030, y: 1070, lit: false, hp: 999 });
     const bush = nearBush(state, 1300, 900);
     if (bush) { bush.x = 1390; bush.y = 860; }
     state.player.face = 1;
@@ -103,8 +108,9 @@ export function stageShot(name, state) {
     return { screen: SCREEN_PLAY };
   }
   // cover: morning, day 1. The forager chops a tree beside a lit campfire and log walls,
-  // a wolf watches from the treeline, the HUD is full, the vale is awake.
-  stageBase(state, 1, 0.18, 92, 78, { wood: 6, stone: 4, berry: 3, fiber: 2, cooked: 0 });
+  // a wolf watches from the treeline, a boar grazes close by, the HUD is full, the
+  // vale is awake.
+  stageBase(state, 1, 0.18, 92, 78, 82, { wood: 6, stone: 4, berry: 3, fiber: 2, cooked: 0 });
   centreOn(state, 1300, 900);
   placeCamp(state, 1160, 980);
   const tree = nearTree(state, 1300, 900);
@@ -115,6 +121,9 @@ export function stageShot(name, state) {
   state.player.swingAngle = -0.7;
   state.wolves.push(
     { x: 1690, y: 1010, hp: 60, maxHp: 60, speed: 90, biteTimer: 0, growlTimer: 5, phase: 2, flash: 0, circling: false },
+  );
+  state.boars.push(
+    { x: 1560, y: 1120, hp: 40, maxHp: 40, speed: 60, chargeTimer: 0, biteTimer: 0, wander: 1, wanderTimer: 3, phase: 1, flash: 0, charging: false },
   );
   state.score = 88;
   state.gathered = 11;

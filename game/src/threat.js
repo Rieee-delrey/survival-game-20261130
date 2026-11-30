@@ -14,6 +14,51 @@ export function spawnWolf(state, x, y) {
   });
 }
 
+// Boars are the day threat: they graze the vale by daylight and charge anything that
+// comes close. Wolves own the night; boars own the day, so no hour is safe.
+export function spawnBoar(state, x, y) {
+  state.boars.push({
+    x, y, hp: 40, maxHp: 40, speed: 60, chargeTimer: 0, biteTimer: 0,
+    wander: state.random.range(0, 6.28), wanderTimer: state.random.range(2, 5),
+    phase: state.random.range(0, 6.28), flash: 0, charging: false,
+  });
+}
+
+export function updateBoars(state, dt) {
+  const p = state.player;
+  if (!isNight(state)) {
+    state.boarTimer = (state.boarTimer ?? 8) - dt;
+    if (state.boarTimer <= 0 && state.boars.length < 3) {
+      state.boarTimer = 26;
+      spawnBoar(state, state.random.range(200, 2400), state.random.range(200, 1600));
+    }
+  } else if (state.boars.length > 0 && state.time > 0.56) {
+    state.boars = []; // dusk sends the boars back to the thicket
+  }
+  for (const boar of state.boars) {
+    if (boar.flash > 0) boar.flash -= dt;
+    const dx = p.x - boar.x; const dy = p.y - boar.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    boar.charging = dist < 150;
+    let mx; let my;
+    if (boar.charging) {
+      mx = (dx / dist) * 165; my = (dy / dist) * 165;
+    } else {
+      boar.wanderTimer -= dt;
+      if (boar.wanderTimer <= 0) { boar.wanderTimer = state.random.range(2, 5); boar.wander = state.random.range(0, 6.28); }
+      mx = Math.cos(boar.wander) * boar.speed;
+      my = Math.sin(boar.wander) * boar.speed;
+    }
+    boar.x = Math.max(60, Math.min(2540, boar.x + mx * dt));
+    boar.y = Math.max(60, Math.min(1740, boar.y + my * dt));
+    boar.biteTimer -= dt;
+    if (dist < 46 && boar.biteTimer <= 0) {
+      boar.biteTimer = 1.1;
+      hurtPlayer(state, 8, boar.x, boar.y);
+    }
+  }
+}
+
 export function updateWolves(state, dt) {
   const p = state.player;
   // Night spawns: one wolf at a time, at the edge of the world, up to five.
@@ -82,29 +127,40 @@ export function spearSwing(state, angle) {
   p.swingAngle = angle;
   sfx.hit();
   let hitAny = false;
-  for (const wolf of [...state.wolves]) {
-    const dx = wolf.x - p.x; const dy = wolf.y - p.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > SPEAR_RANGE + 20) continue;
-    const a = Math.atan2(dy, dx);
-    let diff = Math.abs(a - angle);
-    if (diff > Math.PI) diff = Math.PI * 2 - diff;
-    if (diff > 1.1) continue;
-    wolf.hp -= SPEAR_DAMAGE;
-    wolf.flash = 0.25;
-    wolf.x += (dx / (dist || 1)) * 46;
-    wolf.y += (dy / (dist || 1)) * 46;
-    addFloater(state, wolf.x, wolf.y - 30, `-${SPEAR_DAMAGE}`, '#e8e0cc');
-    addParticles(state, wolf.x, wolf.y, '#d06048', 8, 110);
-    hitAny = true;
-    if (wolf.hp <= 0) {
-      state.wolves.splice(state.wolves.indexOf(wolf), 1);
-      state.wolvesSlain += 1;
-      state.score += 50;
-      addFloater(state, wolf.x, wolf.y - 46, 'WOLF DOWN +50', '#e0a458');
-      addParticles(state, wolf.x, wolf.y, '#5e6068', 16, 140);
-      sfx.wolfDie();
+  function strike(list, onKill) {
+    for (const foe of [...list]) {
+      const dx = foe.x - p.x; const dy = foe.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > SPEAR_RANGE + 20) continue;
+      const a = Math.atan2(dy, dx);
+      let diff = Math.abs(a - angle);
+      if (diff > Math.PI) diff = Math.PI * 2 - diff;
+      if (diff > 1.1) continue;
+      foe.hp -= SPEAR_DAMAGE;
+      foe.flash = 0.25;
+      foe.x += (dx / (dist || 1)) * 46;
+      foe.y += (dy / (dist || 1)) * 46;
+      addFloater(state, foe.x, foe.y - 30, `-${SPEAR_DAMAGE}`, '#e8e0cc');
+      addParticles(state, foe.x, foe.y, '#d06048', 8, 110);
+      hitAny = true;
+      if (foe.hp <= 0) onKill(foe);
     }
   }
+  strike(state.wolves, (wolf) => {
+    state.wolves.splice(state.wolves.indexOf(wolf), 1);
+    state.wolvesSlain += 1;
+    state.score += 50;
+    addFloater(state, wolf.x, wolf.y - 46, 'WOLF DOWN +50', '#e0a458');
+    addParticles(state, wolf.x, wolf.y, '#5e6068', 16, 140);
+    sfx.wolfDie();
+  });
+  strike(state.boars, (boar) => {
+    state.boars.splice(state.boars.indexOf(boar), 1);
+    state.score += 40;
+    state.inv.meat += 2;
+    addFloater(state, boar.x, boar.y - 46, 'BOAR DOWN +2 MEAT', '#e0a458');
+    addParticles(state, boar.x, boar.y, '#7a5c38', 16, 140);
+    sfx.wolfDie();
+  });
   return hitAny;
 }

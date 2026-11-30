@@ -42,6 +42,31 @@ export function drainNeeds(state, dt) {
   if (p.hp <= 0) state.over = true;
 }
 
+// Warmth: the night cold is the second clock. Fire, torch or shelter hold it off;
+// at zero warmth your health drains, so warmth is the resource you spend wood on.
+export function drainWarmth(state, dt) {
+  const p = state.player;
+  const night = isNight(state);
+  let nearFire = false;
+  let nearShelter = false;
+  for (const s of state.structures) {
+    const d = Math.hypot(s.x - p.x, s.y - p.y);
+    if (s.kind === 'campfire' && s.lit && d < 280) nearFire = true;
+    if (s.kind === 'shelter' && d < 130) nearShelter = true;
+  }
+  if (!night) {
+    p.warmth = Math.min(100, p.warmth + 5 * dt);
+    return;
+  }
+  if (nearFire) p.warmth = Math.min(100, p.warmth + 8 * dt);
+  else if (nearShelter) p.warmth = Math.min(100, p.warmth + 6 * dt);
+  else p.warmth = Math.max(0, p.warmth - (100 / 150) * (p.torch ? 0.5 : 1) * dt);
+  if (p.warmth <= 0) {
+    p.hp = Math.max(0, p.hp - 1.5 * dt);
+    if (p.hp <= 0) state.over = true;
+  }
+}
+
 export function eatBerry(state) {
   const p = state.player;
   if (state.inv.berry > 0) {

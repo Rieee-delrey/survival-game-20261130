@@ -178,6 +178,46 @@ export function createRenderer(canvas) {
     ctx.fillRect(x - 30, y - 6, 60, 8);
   }
 
+  function drawShelter(s) {
+    const x = s.x - cam.x; const y = s.y - cam.y;
+    ctx.fillStyle = '#6b543a';
+    ctx.beginPath(); ctx.moveTo(x - 44, y + 16); ctx.lineTo(x, y - 34); ctx.lineTo(x + 44, y + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7d8a66';
+    ctx.beginPath(); ctx.moveTo(x - 36, y + 12); ctx.lineTo(x, y - 26); ctx.lineTo(x + 36, y + 12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x - 44, y + 16); ctx.lineTo(x, y - 34); ctx.lineTo(x + 44, y + 16); ctx.stroke();
+    ctx.fillStyle = '#3a332a';
+    ctx.beginPath(); ctx.ellipse(x, y + 14, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawBoar(b) {
+    const x = b.x - cam.x; const y = b.y - cam.y;
+    const bob = Math.sin(timeSec * 7 + b.phase) * 2;
+    ctx.fillStyle = b.flash > 0 ? '#d06048' : '#6b4a2e';
+    ctx.beginPath(); ctx.ellipse(x, y + bob, 30, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = b.flash > 0 ? '#d06048' : '#7a5c38';
+    ctx.beginPath(); ctx.ellipse(x, y - 4 + bob, 25, 13, 0, 0, Math.PI * 2); ctx.fill();
+    const dir = b.x < statePlayerX ? -1 : 1;
+    ctx.beginPath(); ctx.arc(x + dir * 26, y - 8 + bob, 12, 0, Math.PI * 2); ctx.fill();
+    // snout + tusks
+    ctx.fillStyle = '#5a3d24';
+    ctx.beginPath(); ctx.ellipse(x + dir * 37, y - 6 + bob, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e8e0cc'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x + dir * 32, y - 2 + bob); ctx.lineTo(x + dir * 38, y + 6 + bob); ctx.stroke();
+    // bristled back + legs
+    ctx.strokeStyle = '#4a3a22'; ctx.lineWidth = 3;
+    for (let i = -1; i <= 1; i += 1) {
+      ctx.beginPath(); ctx.moveTo(x + i * 14, y - 14 + bob); ctx.lineTo(x + i * 14, y - 20 + bob); ctx.stroke();
+    }
+    ctx.fillStyle = '#1c1a16';
+    ctx.beginPath(); ctx.arc(x + dir * 30, y - 11 + bob, 2.5, 0, Math.PI * 2); ctx.fill();
+    if (b.hp < b.maxHp) {
+      ctx.fillStyle = 'rgba(20,18,14,0.8)'; ctx.fillRect(x - 22, y - 38, 44, 6);
+      ctx.fillStyle = '#d06048'; ctx.fillRect(x - 21, y - 37, 42 * (b.hp / b.maxHp), 4);
+    }
+    if (b.charging) text('!', x, y - 48, 18, '#e0a458', 'center');
+  }
+
   function drawWolf(w) {
     const x = w.x - cam.x; const y = w.y - cam.y;
     const bob = Math.sin(timeSec * 8 + w.phase) * 2;
@@ -330,7 +370,8 @@ export function createRenderer(canvas) {
 
   function drawDangerArrows(state) {
     const p = state.player;
-    for (const w of state.wolves) {
+    const threats = [...state.wolves, ...state.boars];
+    for (const w of threats) {
       const sx = w.x - cam.x; const sy = w.y - cam.y;
       if (sx > -20 && sx < VIEW_W + 20 && sy > -20 && sy < VIEW_H + 20) continue;
       const cx = Math.max(46, Math.min(VIEW_W - 46, sx));
@@ -349,16 +390,18 @@ export function createRenderer(canvas) {
 
   function drawHUD(state, best) {
     const p = state.player;
-    // top bar
+    // top bar: three needs, day + phase + sun/moon dial
     ctx.fillStyle = 'rgba(28,25,21,0.82)';
-    roundRect(12, 12, 560, 86, 10); ctx.fill();
+    roundRect(12, 12, 560, 112, 10); ctx.fill();
     ctx.strokeStyle = PALETTE.hudEdge; ctx.lineWidth = 2; ctx.stroke();
-    bar(24, 24, 300, 20, p.hp / 100, PALETTE.hp, 'HEALTH', `${Math.ceil(p.hp)}`);
-    bar(24, 52, 300, 20, p.hunger / 100, PALETTE.hunger, 'HUNGER', `${Math.ceil(p.hunger)}`);
-    text(`DAY ${state.day}`, 348, 34, 22, '#fff');
-    text(phaseName(state), 348, 62, 15, isNight(state) ? '#b0a8e0' : '#e0a458');
+    bar(24, 22, 300, 20, p.hp / 100, PALETTE.hp, 'HEALTH', `${Math.ceil(p.hp)}`);
+    bar(24, 50, 300, 20, p.hunger / 100, PALETTE.hunger, 'HUNGER', `${Math.ceil(p.hunger)}`);
+    bar(24, 78, 300, 20, p.warmth / 100, '#6a9ab8', 'WARMTH', `${Math.ceil(p.warmth)}`);
+    text(`DAY ${state.day}`, 348, 38, 22, '#fff');
+    text(phaseName(state), 348, 66, 15, isNight(state) ? '#b0a8e0' : '#e0a458');
+    text(state.weather === 'clear' ? '' : state.weather.toUpperCase(), 348, 92, 13, '#b8c4d8');
     // sun / moon dial
-    const dx = 500; const dy = 54; const dr = 30;
+    const dx = 500; const dy = 62; const dr = 30;
     ctx.strokeStyle = PALETTE.cream; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.stroke();
     const a = sunAngle(state) - Math.PI / 2;
@@ -374,16 +417,17 @@ export function createRenderer(canvas) {
     text(`SCORE ${state.score}`, VIEW_W - 24, 34, 20, '#fff', 'right');
     text(`Wolves down: ${state.wolvesSlain}   Best: ${best}`, VIEW_W - 24, 62, 14, PALETTE.cream, 'right');
     if (state.weather !== 'clear') text(state.weather === 'rain' ? 'RAIN — fires burn low' : 'DRIZZLE', VIEW_W - 24, 88, 13, '#b8c4d8', 'right');
+    // goals checklist, right side (hidden while the craft panel is open)
+    if (!state.craftingOpen) drawGoals(state);
     // objective line
     const obj = state.over ? '' : objectiveText(state);
     if (obj) {
       ctx.fillStyle = 'rgba(28,25,21,0.72)';
-      const w = ctx.measureText(obj).width;
-      roundRect(VIEW_W / 2 - 290, 104, 580, 34, 8); ctx.fill();
-      text(obj, VIEW_W / 2, 122, 16, PALETTE.cream, 'center');
+      roundRect(VIEW_W / 2 - 290, 130, 580, 34, 8); ctx.fill();
+      text(obj, VIEW_W / 2, 148, 16, PALETTE.cream, 'center');
     }
     // inventory slots, bottom-left
-    const items = ['wood', 'stone', 'berry', 'fiber', 'cooked'];
+    const items = ['wood', 'stone', 'berry', 'fiber', 'meat', 'cooked'];
     ctx.fillStyle = 'rgba(28,25,21,0.82)';
     roundRect(12, VIEW_H - 78, 66 * items.length + 16, 66, 10); ctx.fill();
     ctx.strokeStyle = PALETTE.hudEdge; ctx.lineWidth = 2; ctx.stroke();
@@ -412,7 +456,29 @@ export function createRenderer(canvas) {
     drawDangerArrows(state);
   }
 
+  function drawGoals(state) {
+    const hasFire = state.structures.some((s) => s.kind === 'campfire');
+    const hasShelter = state.structures.some((s) => s.kind === 'shelter');
+    const goals = [
+      [hasFire, 'Build a campfire'],
+      [state.player.spear, 'Craft a spear'],
+      [state.inv.cooked > 0 || state.gathered > 20, 'Cook a meal'],
+      [hasShelter, 'Raise a shelter'],
+      [state.day > 1, 'Survive night 1'],
+    ];
+    const gx = VIEW_W - 268; const gy = 104;
+    ctx.fillStyle = 'rgba(28,25,21,0.82)';
+    roundRect(gx, gy, 256, 34 + goals.length * 24, 10); ctx.fill();
+    ctx.strokeStyle = PALETTE.hudEdge; ctx.lineWidth = 2; ctx.stroke();
+    text('SURVIVE — GOALS', gx + 16, gy + 20, 15, '#e0a458');
+    goals.forEach(([done, label], i) => {
+      text(done ? '[x]' : '[ ]', gx + 18, gy + 44 + i * 24, 15, done ? '#8fb573' : PALETTE.cream);
+      text(label, gx + 42, gy + 44 + i * 24, 14, done ? '#9a9084' : '#fff');
+    });
+  }
+
   function objectiveText(state) {
+    if (isNight(state) && state.player.warmth < 40) return 'FREEZING — get to your fire, torch or shelter';
     if (state.day === 1 && state.gathered < 8) return 'DAY 1 — Gather wood & stone before nightfall';
     if (isNight(state)) return 'NIGHT — Stay near fire. Wolves hunt in the dark.';
     if (!state.structures.some((s) => s.kind === 'campfire')) return 'Build a campfire (C) before the sun sets';
@@ -421,11 +487,11 @@ export function createRenderer(canvas) {
   }
 
   function drawCraftPanel(state) {
-    const px = VIEW_W - 360; const py = 150;
+    const px = VIEW_W - 360; const py = 132;
     ctx.fillStyle = 'rgba(28,25,21,0.92)';
     roundRect(px, py, 336, 66 + RECIPES.length * 62, 12); ctx.fill();
     ctx.strokeStyle = '#c97b4a'; ctx.lineWidth = 2; ctx.stroke();
-    text('CRAFT  —  press 1-5 or click', px + 18, py + 30, 18, '#e0a458');
+    text('CRAFT  —  press 1-8 or click', px + 18, py + 30, 18, '#e0a458');
     RECIPES.forEach((r, i) => {
       const y = py + 58 + i * 62;
       const ok = canCraftLocal(state, r);
@@ -437,7 +503,7 @@ export function createRenderer(canvas) {
       const cost = Object.entries(r.cost).map(([k, n]) => `${n} ${k}`).join(' + ');
       text(cost, px + 312, y + 16, 14, ok ? '#e0a458' : '#7a7268', 'right');
     });
-    text('C closes · wood/stone/berry/fiber in your pack', px + 18, py + 66 + RECIPES.length * 62 - 12, 12, '#9a9084');
+    text('C closes · wood: fire or walls · berries: eat or cook', px + 18, py + 66 + RECIPES.length * 62 - 12, 12, '#9a9084');
   }
 
   function canCraftLocal(state, recipe) {
@@ -462,8 +528,9 @@ export function createRenderer(canvas) {
     for (const r of state.rocks) drawables.push({ y: r.y, fn: () => drawRock(r) });
     for (const b of state.bushes) drawables.push({ y: b.y, fn: () => drawBush(b) });
     for (const f of state.fibers) drawables.push({ y: f.y, fn: () => drawFiber(f) });
-    for (const s of state.structures) drawables.push({ y: s.y, fn: () => s.kind === 'campfire' ? drawCampfire(s) : drawWall(s) });
+    for (const s of state.structures) drawables.push({ y: s.y, fn: () => (s.kind === 'campfire' ? drawCampfire(s) : s.kind === 'shelter' ? drawShelter(s) : drawWall(s)) });
     for (const w of state.wolves) drawables.push({ y: w.y, fn: () => drawWolf(w) });
+    for (const b of state.boars) drawables.push({ y: b.y, fn: () => drawBoar(b) });
     drawables.push({ y: state.player.y, fn: () => drawPlayer(state) });
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.fn();
@@ -475,7 +542,7 @@ export function createRenderer(canvas) {
     if (state.craftingOpen) drawCraftPanel(state);
     if (state.messageTimer > 0) {
       ctx.globalAlpha = Math.min(1, state.messageTimer);
-      text(state.message, VIEW_W / 2, 170, 22, '#e0a458', 'center');
+      text(state.message, VIEW_W / 2, 208, 22, '#e0a458', 'center');
       ctx.globalAlpha = 1;
     }
     if (screen === SCREEN_PAUSED) {
@@ -506,8 +573,8 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     text('EMBERFALL VALE', VIEW_W / 2, 190, 76, '#e0a458', 'center');
     text('A survival game — gather by day, survive the night', VIEW_W / 2, 252, 24, '#fff', 'center');
-    text('Chop wood · Mine stone · Pick berries · Craft fire, torch, spear, walls', VIEW_W / 2, 292, 19, PALETTE.cream, 'center');
-    text('Wolves hunt after dark. Hunger never sleeps.', VIEW_W / 2, 322, 19, PALETTE.cream, 'center');
+    text('Chop wood · Mine stone · Pick berries · Craft fire, torch, spear, walls, shelter', VIEW_W / 2, 292, 19, PALETTE.cream, 'center');
+    text('Wolves hunt at night, boars charge by day. Hunger drains, and so does warmth.', VIEW_W / 2, 322, 19, PALETTE.cream, 'center');
     ctx.fillStyle = 'rgba(28,25,21,0.85)';
     roundRect(VIEW_W / 2 - 330, 380, 660, 150, 12); ctx.fill();
     ctx.strokeStyle = PALETTE.hudEdge; ctx.lineWidth = 2; ctx.stroke();

@@ -25,7 +25,7 @@ export function createInput(canvas) {
     if (event.key.toLowerCase() === 'q') actions |= ACTION_EAT_BIT;
     if (event.key.toLowerCase() === 'b') actions |= ACTION_WALL_BIT;
     if (event.key.toLowerCase() === 'r') restartQueued = true;
-    if (['1', '2', '3', '4', '5'].includes(event.key)) numbers.push(Number(event.key));
+    if (['1', '2', '3', '4', '5', '6', '7', '8'].includes(event.key)) numbers.push(Number(event.key));
   }
   function keyUp(event) { keys.delete(event.key.toLowerCase()); }
   function mouseMove(event) {

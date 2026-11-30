@@ -20,12 +20,13 @@ export function createWorld(random) {
     fireflies: [],
     player: {
       x: WORLD_W / 2, y: WORLD_H / 2, vx: 0, vy: 0, face: 1,
-      hp: 100, hunger: 100, torch: false, spear: false,
+      hp: 100, hunger: 100, warmth: 100, torch: false, spear: false,
       swing: 0, swingAngle: 0, hurtFlash: 0, walkPhase: 0, moving: false,
     },
-    inv: { wood: 0, stone: 0, berry: 0, fiber: 0, cooked: 0 },
+    inv: { wood: 0, stone: 0, berry: 0, fiber: 0, meat: 0, cooked: 0 },
     trees: [], rocks: [], bushes: [], fibers: [],
     wolves: [],
+    boars: [],
     structures: [], // { kind: 'campfire' | 'wall', x, y, lit, hp }
     particles: [],
     floaters: [], // damage / pickup numbers that rise and fade

@@ -8,7 +8,7 @@ export function canCraft(state, recipe) {
   for (const [item, n] of Object.entries(recipe.cost)) {
     if ((state.inv[item] || 0) < n) return false;
   }
-  if (recipe.id === 'cooked' && !nearestCampfire(state, state.player.x, state.player.y, 320)) return false;
+  if ((recipe.id === 'cooked' || recipe.id === 'cookmeat') && !nearestCampfire(state, state.player.x, state.player.y, 320)) return false;
   return true;
 }
 
@@ -17,7 +17,7 @@ export function craft(state, recipeId) {
   if (!recipe) return false;
   if (!canCraft(state, recipe)) {
     const missing = Object.entries(recipe.cost).filter(([item, n]) => (state.inv[item] || 0) < n).map(([item]) => item).join(', ');
-    addToast(state, recipe.id === 'cooked' && missing === '' ? 'Cooking needs a lit campfire nearby' : `Need more ${missing || 'resources'}`);
+    addToast(state, (recipe.id === 'cooked' || recipe.id === 'cookmeat') && missing === '' ? 'Cooking needs a lit campfire nearby' : `Need more ${missing || 'resources'}`);
     return false;
   }
   for (const [item, n] of Object.entries(recipe.cost)) state.inv[item] -= n;
@@ -35,9 +35,20 @@ export function craft(state, recipeId) {
     addToast(state, 'Spear ready — click to strike');
   } else if (recipe.id === 'wall') {
     buildWall(state);
+  } else if (recipe.id === 'shelter') {
+    state.structures.push({ kind: 'shelter', x: p.x + p.face * 70, y: p.y + 24, lit: false, hp: 999 });
+    addParticles(state, p.x + p.face * 70, p.y + 24, '#8a6a42', 14, 120);
+    addToast(state, 'Shelter built — warm at night, slow heal inside');
+  } else if (recipe.id === 'bandage') {
+    p.hp = Math.min(100, p.hp + 25);
+    addFloater(state, p.x, p.y - 30, '+25 HP', '#7fa8c9');
+    addToast(state, 'Bandaged up +25 health');
   } else if (recipe.id === 'cooked') {
     state.inv.cooked += 1;
     addToast(state, 'Berries cooked — +30 hunger when eaten (Q)');
+  } else if (recipe.id === 'cookmeat') {
+    state.inv.cooked += 1;
+    addToast(state, 'Meat cooked — +40 hunger when eaten (Q)');
   }
   sfx.craft();
   state.score += 10;

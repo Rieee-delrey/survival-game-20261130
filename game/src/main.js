@@ -10,10 +10,10 @@ import { createInput, ACTION_CONFIRM_BIT, ACTION_PAUSE_BIT, ACTION_CRAFT_BIT, AC
 import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 import { stageShot } from './shots.js';
 import { advanceClock, updateWeather } from './daynight.js';
-import { movePlayer, drainNeeds, eatBerry } from './player.js';
+import { movePlayer, drainNeeds, drainWarmth, eatBerry } from './player.js';
 import { updateGather, gatherHit, resourceAt } from './gather.js';
 import { craft } from './craft.js';
-import { updateWolves, spearSwing } from './threat.js';
+import { updateWolves, updateBoars, spearSwing } from './threat.js';
 import { sfx } from './audio.js';
 
 const MAX_FRAME = 0.25;
@@ -94,7 +94,7 @@ function runGame() {
     // Number keys craft while the panel is open (event queue: a quick tap still lands).
     if (screen === SCREEN_PLAY && state.craftingOpen) {
       for (const n of input.takeNumbers()) {
-        craft(state, ['campfire', 'torch', 'spear', 'wall', 'cooked'][n - 1]);
+        craft(state, ['campfire', 'torch', 'spear', 'wall', 'shelter', 'bandage', 'cooked', 'cookmeat'][n - 1]);
       }
     } else input.takeNumbers();
     // Mouse click: gather what it lands on, or strike with the spear.
@@ -146,7 +146,9 @@ function runGame() {
     }
     updateWeather(state, STEP);
     drainNeeds(state, STEP);
+    drainWarmth(state, STEP);
     updateWolves(state, STEP);
+    updateBoars(state, STEP);
     decayFx(STEP);
     if (state.over) endGame();
   }

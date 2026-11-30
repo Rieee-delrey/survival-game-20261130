@@ -49,8 +49,11 @@ export const RECIPES = [
   { id: 'torch', name: 'Torch', cost: { wood: 2, fiber: 1 }, desc: 'Carry light. See farther at night.' },
   { id: 'spear', name: 'Spear', cost: { wood: 3, stone: 2 }, desc: 'Click to strike. 2 hits drop a wolf.' },
   { id: 'wall', name: 'Log Wall', cost: { wood: 4 }, desc: 'Blocks wolves. Built in front of you.' },
+  { id: 'shelter', name: 'Shelter', cost: { wood: 8, fiber: 4 }, desc: 'Roof + windbreak. Warm at night, slow heal.' },
+  { id: 'bandage', name: 'Bandage', cost: { fiber: 2 }, desc: '+25 health. Fiber becomes first aid.' },
   { id: 'cooked', name: 'Cook Berries', cost: { berry: 1 }, desc: '+30 hunger. Cook at a lit campfire.' },
+  { id: 'cookmeat', name: 'Cook Meat', cost: { meat: 1 }, desc: '+40 hunger. Cook at a lit campfire.' },
 ];
 
-export const ITEM_NAMES = { wood: 'Wood', stone: 'Stone', berry: 'Berries', fiber: 'Fiber', cooked: 'Cooked' };
-export const ITEM_COLORS = { wood: '#8a6a42', stone: '#8a8d92', berry: '#a5505e', fiber: '#b0a06a', cooked: '#c97b4a' };
+export const ITEM_NAMES = { wood: 'Wood', stone: 'Stone', berry: 'Berries', fiber: 'Fiber', meat: 'Meat', cooked: 'Cooked' };
+export const ITEM_COLORS = { wood: '#8a6a42', stone: '#8a8d92', berry: '#a5505e', fiber: '#b0a06a', meat: '#b0563f', cooked: '#c97b4a' };
