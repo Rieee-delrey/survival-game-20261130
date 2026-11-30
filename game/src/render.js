@@ -8,6 +8,7 @@ export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
 export const SCREEN_PAUSED = 'paused';
 export const SCREEN_OVER = 'over';
+export const SCREEN_VICTORY = 'victory';
 
 const lightCanvas = document.createElement('canvas');
 lightCanvas.width = VIEW_W; lightCanvas.height = VIEW_H;
@@ -465,6 +466,7 @@ export function createRenderer(canvas) {
       [state.inv.cooked > 0 || state.gathered > 20, 'Cook a meal'],
       [hasShelter, 'Raise a shelter'],
       [state.day > 1, 'Survive night 1'],
+      [false, state.day >= 5 ? 'Rescue at dawn!' : `Rescue in ${6 - state.day} nights`],
     ];
     const gx = VIEW_W - 268; const gy = 104;
     ctx.fillStyle = 'rgba(28,25,21,0.82)';
@@ -559,6 +561,14 @@ export function createRenderer(canvas) {
       text(`Gathered ${state.gathered} · Wolves down ${state.wolvesSlain}`, VIEW_W / 2, VIEW_H / 2 + 30, 18, PALETTE.cream, 'center');
       text('Press R to try again', VIEW_W / 2, VIEW_H / 2 + 78, 20, '#e0a458', 'center');
     }
+    if (screen === SCREEN_VICTORY || state.victory) {
+      ctx.fillStyle = 'rgba(20,18,14,0.66)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      text('RESCUED AT DAWN', VIEW_W / 2, VIEW_H / 2 - 70, 52, '#e0a458', 'center');
+      text('A boat rounds the headland — you survived 5 nights in Emberfall Vale', VIEW_W / 2, VIEW_H / 2 - 8, 22, '#fff', 'center');
+      text(`Score ${state.score}  ·  Best ${best}  ·  Gathered ${state.gathered} · Wolves down ${state.wolvesSlain}`, VIEW_W / 2, VIEW_H / 2 + 30, 18, PALETTE.cream, 'center');
+      text('Press R to play again', VIEW_W / 2, VIEW_H / 2 + 78, 20, '#e0a458', 'center');
+    }
   }
 
   function drawTitle(state, best) {
@@ -575,6 +585,7 @@ export function createRenderer(canvas) {
     text('A survival game — gather by day, survive the night', VIEW_W / 2, 252, 24, '#fff', 'center');
     text('Chop wood · Mine stone · Pick berries · Craft fire, torch, spear, walls, shelter', VIEW_W / 2, 292, 19, PALETTE.cream, 'center');
     text('Wolves hunt at night, boars charge by day. Hunger drains, and so does warmth.', VIEW_W / 2, 322, 19, PALETTE.cream, 'center');
+    text('Survive 5 nights — a rescue boat comes at dawn of day 6.', VIEW_W / 2, 350, 19, '#e0a458', 'center');
     ctx.fillStyle = 'rgba(28,25,21,0.85)';
     roundRect(VIEW_W / 2 - 330, 380, 660, 150, 12); ctx.fill();
     ctx.strokeStyle = PALETTE.hudEdge; ctx.lineWidth = 2; ctx.stroke();

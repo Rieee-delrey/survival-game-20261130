@@ -11,6 +11,7 @@ export function createWorld(random) {
     gathered: 0,
     wolvesSlain: 0,
     over: false,
+    victory: false,
     paused: false,
     craftingOpen: false,
     weather: 'clear', // clear | rain | drizzle

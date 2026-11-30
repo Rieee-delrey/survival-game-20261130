@@ -15,6 +15,7 @@ export const WOLF_HP = 60;
 export const SPEAR_DAMAGE = 34;
 export const SPEAR_RANGE = 84;
 export const BEST_KEY = 'emberfall-vale-best';
+export const RESCUE_DAY = 6; // survive 5 nights: a rescue boat comes at dawn of day 6
 
 // Flat muted palette: moss, bark, slate, ember, dusk, cream. Nothing glossy.
 export const PALETTE = {

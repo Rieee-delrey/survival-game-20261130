@@ -135,7 +135,7 @@ export function spearSwing(state, angle) {
       const a = Math.atan2(dy, dx);
       let diff = Math.abs(a - angle);
       if (diff > Math.PI) diff = Math.PI * 2 - diff;
-      if (diff > 1.1) continue;
+      if (diff > 1.1 && dist > 26) continue; // point-blank always connects
       foe.hp -= SPEAR_DAMAGE;
       foe.flash = 0.25;
       foe.x += (dx / (dist || 1)) * 46;

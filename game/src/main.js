@@ -3,11 +3,11 @@
 //
 // ?seed=N fixes the world. ?shot=cover|night|craft|build (with &seed=N) stages that scene
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { BEST_KEY, STEP } from './config.js';
+import { BEST_KEY, STEP, RESCUE_DAY } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, resetWorld } from './world.js';
 import { createInput, ACTION_CONFIRM_BIT, ACTION_PAUSE_BIT, ACTION_CRAFT_BIT, ACTION_EAT_BIT, ACTION_WALL_BIT } from './input.js';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
+import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE, SCREEN_VICTORY } from './render.js';
 import { stageShot } from './shots.js';
 import { advanceClock, updateWeather } from './daynight.js';
 import { movePlayer, drainNeeds, drainWarmth, eatBerry } from './player.js';
@@ -72,6 +72,12 @@ function runGame() {
     announce(`Game over. Survived ${state.day} days. Score ${state.score}. Best ${best}.`);
   }
 
+  function winGame() {
+    screen = SCREEN_VICTORY;
+    if (state.score > best) { best = state.score; saveBest(best); }
+    announce(`Rescued at dawn. You survived 5 nights. Score ${state.score}. Best ${best}.`);
+  }
+
   function handleActions() {
     const actions = input.takeActions();
     if (actions & ACTION_CONFIRM_BIT) {
@@ -89,6 +95,7 @@ function runGame() {
     if (screen === SCREEN_PLAY && (actions & ACTION_EAT_BIT)) eatBerry(state);
     if (screen === SCREEN_PLAY && (actions & ACTION_WALL_BIT)) craft(state, 'wall');
     if (screen === SCREEN_OVER && input.takeRestart()) startGame();
+    if (screen === SCREEN_VICTORY && input.takeRestart()) startGame();
     if (input.isDown('m') && !handleActions.muted) { handleActions.muted = true; sfx.toggleMute(); }
     if (!input.isDown('m')) handleActions.muted = false;
     // Number keys craft while the panel is open (event queue: a quick tap still lands).
@@ -137,6 +144,11 @@ function runGame() {
     updateGather(state, STEP, input.gathering());
     const event = advanceClock(state, STEP);
     if (event === 'dawn') {
+      if (state.day >= RESCUE_DAY) {
+        state.victory = true;
+        winGame();
+        return;
+      }
       state.message = `DAY ${state.day} — you survived the night (+100)`;
       state.messageTimer = 4;
       sfx.dawn();

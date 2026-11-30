@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-survival-game-20261130-2200/Rieee-delrey/survival-game-20261130/rank.svg)](https://make.fun/c/best-survival-game-20261130-2200)
 [![reward](https://make.fun/badge/best-survival-game-20261130-2200/Rieee-delrey/survival-game-20261130/reward.svg)](https://make.fun/c/best-survival-game-20261130-2200)
 
-A complete, original top-down 2D survival game for the [make.fun best survival game bounty](https://make.fun/c/best-survival-game-20261130-2200). You are a forager in a quiet vale: gather wood, stone, berries and fiber by day, craft a campfire, torch, spear, log walls, a shelter, bandages and cooked meals, and survive the wolves that hunt after dark and the boars that charge by daylight. Hunger drains all the time and faster at night; warmth drains at night unless you are near fire, torch or shelter; at zero hunger or zero warmth your health drains instead. Every dawn survived scores 100.
+A complete, original top-down 2D survival game for the [make.fun best survival game bounty](https://make.fun/c/best-survival-game-20261130-2200). You are a forager in a quiet vale: gather wood, stone, berries and fiber by day, craft a campfire, torch, spear, log walls, a shelter, bandages and cooked meals, and survive the wolves that hunt after dark and the boars that charge by daylight. Hunger drains all the time and faster at night; warmth drains at night unless you are near fire, torch or shelter; at zero hunger or zero warmth your health drains instead. Every dawn survived scores 100 — last 5 nights and a rescue boat comes at dawn of day 6.
 
 ## Play
 
