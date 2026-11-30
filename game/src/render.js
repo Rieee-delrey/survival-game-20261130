@@ -427,6 +427,15 @@ export function createRenderer(canvas) {
       roundRect(VIEW_W / 2 - 290, 130, 580, 34, 8); ctx.fill();
       text(obj, VIEW_W / 2, 148, 16, PALETTE.cream, 'center');
     }
+    // danger banner: a threat close by is named out loud, like the goals panel
+    let nearestThreat = null; let nearestD = 450;
+    for (const w of [...state.wolves, ...state.boars]) {
+      const d = Math.hypot(w.x - p.x, w.y - p.y);
+      if (d < nearestD) { nearestD = d; nearestThreat = w; }
+    }
+    if (nearestThreat && !state.over) {
+      text(`!! DANGER NEAR — ${Math.round(nearestD)}m !!`, VIEW_W / 2, 182, 16, '#ff8a70', 'center');
+    }
     // inventory slots, bottom-left
     const items = ['wood', 'stone', 'berry', 'fiber', 'meat', 'cooked'];
     ctx.fillStyle = 'rgba(28,25,21,0.82)';

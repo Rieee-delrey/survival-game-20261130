@@ -113,6 +113,7 @@ export function stageShot(name, state) {
   stageBase(state, 1, 0.18, 92, 78, 82, { wood: 6, stone: 4, berry: 3, fiber: 2, cooked: 0 });
   centreOn(state, 1300, 900);
   placeCamp(state, 1160, 980);
+  state.structures.push({ kind: 'shelter', x: 1020, y: 1080, lit: false, hp: 999 });
   const tree = nearTree(state, 1300, 900);
   if (tree) { tree.x = 1380; tree.y = 830; tree.hp = 2; }
   state.player.face = 1;
@@ -121,6 +122,7 @@ export function stageShot(name, state) {
   state.player.swingAngle = -0.7;
   state.wolves.push(
     { x: 1690, y: 1010, hp: 60, maxHp: 60, speed: 90, biteTimer: 0, growlTimer: 5, phase: 2, flash: 0, circling: false },
+    { x: 1760, y: 880, hp: 60, maxHp: 60, speed: 92, biteTimer: 0, growlTimer: 3, phase: 4, flash: 0, circling: false },
   );
   state.boars.push(
     { x: 1560, y: 1120, hp: 40, maxHp: 40, speed: 60, chargeTimer: 0, biteTimer: 0, wander: 1, wanderTimer: 3, phase: 1, flash: 0, charging: false },
